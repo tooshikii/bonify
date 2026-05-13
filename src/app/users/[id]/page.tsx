@@ -1,7 +1,15 @@
 import Link from "next/link";
+import ReliabilityOverview from "@/components/ReliabilityOverview";
 
-export default async function UserDashboard({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function UserDashboard({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const [{ id }, resolvedSearch] = await Promise.all([params, searchParams]);
+  const from = resolvedSearch.from ?? new Date().toISOString().split("T")[0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -15,7 +23,7 @@ export default async function UserDashboard({ params }: { params: Promise<{ id: 
         </Link>
       </div>
 
-      <StubSection label="A — Reliability Overview" />
+      <ReliabilityOverview userId={id} from={from} />
       <StubSection label="B — Score Breakdown" />
       <StubSection label="D — Cashflow Timeline" />
       <StubSection label="E — Score Explanation" />
