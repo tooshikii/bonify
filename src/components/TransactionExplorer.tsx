@@ -206,7 +206,9 @@ export function TransactionExplorer({ userId }: { userId: string }) {
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-center py-12 text-gray-500">
-                  No transactions match your filters.
+                  {transactions.length === 0
+                    ? "No transactions found for this user."
+                    : "No transactions match your filters."}
                 </td>
               </tr>
             ) : (

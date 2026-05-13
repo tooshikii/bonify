@@ -18,6 +18,10 @@ function UserGridSkeleton() {
 async function UserList() {
   const { available_users: users } = await fetchDiscovery();
 
+  if (users.length === 0) {
+    return <p className="text-gray-500 text-sm">No users available.</p>;
+  }
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 w-full max-w-xl">
       {users.map((id) => (
