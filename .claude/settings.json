@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd /Users/tooshikii1/WorkSpace/bonify && pnpm typecheck && pnpm lint"
+          }
+        ]
+      }
+    ]
+  }
+}
