@@ -1,9 +1,13 @@
 import { z } from "zod";
 
 export const MonthlyFlowSchema = z.object({
-  month: z.string(), // "YYYY-MM"
+  /** "YYYY-MM" — derived by slicing transaction.date. */
+  month: z.string(),
+  /** Sum of all positive-amount transactions in the month. */
   income: z.number(),
+  /** Sum of absolute values of all negative-amount transactions. */
   expenses: z.number(),
+  /** income − expenses. Negative means outflows exceeded inflows. */
   net: z.number(),
 });
 
