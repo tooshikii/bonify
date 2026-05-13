@@ -1,3 +1,4 @@
+import { DiscoverySchema, type Discovery } from "@/schemas/discovery";
 import { ReliabilitySchema, type Reliability } from "@/schemas/reliability";
 import {
   OffsetPaginatedResponseSchema,
@@ -12,6 +13,12 @@ async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`);
   if (!res.ok) throw new Error(`API ${res.status}: ${path}`);
   return res.json();
+}
+
+/** Fetches API metadata including the list of available user IDs. */
+export async function fetchDiscovery(): Promise<Discovery> {
+  const raw = await get("/");
+  return DiscoverySchema.parse(raw);
 }
 
 /**
