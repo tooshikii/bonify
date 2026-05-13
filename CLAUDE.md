@@ -8,7 +8,7 @@
 | Package manager | pnpm |
 | Styling | Tailwind CSS |
 | Charts | Recharts |
-| State + fetching | Zustand (stores own fetch logic, loading, error) |
+| State + fetching | Server components + Suspense for static data; Zustand TBD for transaction explorer |
 | Validation | Zod (schemas in `src/schemas/`) |
 
 ## Routes
@@ -37,9 +37,9 @@ BASE_URL=https://wydokyegph.execute-api.eu-central-1.amazonaws.com
 
 ## Data Strategy
 
-- **Reliability**: Zustand `useReliabilityStore` — `fetch(userId, from)` sets loading/error/data
-- **Scoring window transactions**: Zustand `useTransactionStore` — fetch all upfront, derive cashflow in-store
-- **Transaction explorer**: Zustand `useTransactionStore` — paginated fetch, page state in URL searchParams
+- **Reliability**: async server component, direct `fetchReliability(userId, from)` call — Next.js fetch deduplication handles sharing across A/B/D/E sections. `from` via URL `searchParams`, fallback to today.
+- **Scoring window transactions**: fetch in server component, derive cashflow in-component
+- **Transaction explorer**: TBD at Chunk 6 — URL `searchParams` owns page/filter state; Zustand only if needed
 - **SSE**: native `EventSource`, implement last
 
 ## Schemas
@@ -91,7 +91,7 @@ Work through these in order. Review with user at end of each chunk before procee
 
 ### Chunk 6 — Section C: Transaction Explorer
 - `/users/[id]/transactions` page
-- Paginated fetch via Zustand, page in URL `searchParams`
+- Paginated fetch, page in URL `searchParams` (Zustand TBD)
 - Filter: category, sign (credit/debit), merchant search
 
 ### Chunk 7 — Section H: SSE Streaming *(if time permits)*
@@ -104,5 +104,5 @@ Section **F** (loading / empty / error states) is implemented inline at each chu
 
 - **No virtual scroll** — simple offset pagination. Premature to optimize for 10K+ at MVP.
 - **TanStack Table deferred** — revisit when implementing C; may hand-roll if complexity is low.
-- **Cashflow derived client-side** — no dedicated API endpoint; aggregate scoring window transactions by month in Zustand.
+- **Cashflow derived client-side** — no dedicated API endpoint; aggregate scoring window transactions by month in-component.
 - **Score component points approximated** — API gives ratios only; resilience back-calculated as remainder.
