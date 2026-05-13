@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchDiscovery } from "@/lib/api";
+import { today } from "@/lib/date";
 
 function UserGridSkeleton() {
   return (
@@ -17,6 +18,7 @@ function UserGridSkeleton() {
 
 async function UserList() {
   const { available_users: users } = await fetchDiscovery();
+  const from = today();
 
   if (users.length === 0) {
     return <p className="text-gray-500 text-sm">No users available.</p>;
@@ -25,10 +27,9 @@ async function UserList() {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 w-full max-w-xl">
       {users.map((id) => (
-        // @TODO : pass down default date query params to the user page
         <Link
           key={id}
-          href={`/users/${id}`}
+          href={`/users/${id}?from=${from}`}
           className="bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg px-4 py-3 text-sm font-mono text-center transition-colors"
         >
           {id}
