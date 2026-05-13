@@ -32,6 +32,10 @@ export function TransactionExplorer({ userId }: { userId: string }) {
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [merchantSearch, setMerchantSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<{ col: "date" | "amount" | "merchant"; dir: "asc" | "desc" }>({
+    col: "date",
+    dir: "desc",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +43,6 @@ export function TransactionExplorer({ userId }: { userId: string }) {
     setError(null);
     fetchAllTransactions(userId, FROM, TODAY)
       .then((txs) => {
-        console.log({ txs })
         if (!cancelled) {
           setTransactions(txs);
           setLoading(false);
@@ -56,7 +59,18 @@ export function TransactionExplorer({ userId }: { userId: string }) {
 
   useEffect(() => {
     setPage(1);
-  }, [signFilter, categoryFilter, merchantSearch]);
+  }, [signFilter, categoryFilter, merchantSearch, sort]);
+
+  function toggleSort(col: "date" | "amount" | "merchant") {
+    setSort((prev) =>
+      prev.col === col ? { col, dir: prev.dir === "asc" ? "desc" : "asc" } : { col, dir: "asc" }
+    );
+  }
+
+  function sortIndicator(col: "date" | "amount" | "merchant") {
+    if (sort.col !== col) return <span className="ml-1 opacity-30">↕</span>;
+    return <span className="ml-1">{sort.dir === "asc" ? "↑" : "↓"}</span>;
+  }
 
   const categories = useMemo(() => {
     const codes = transactions
@@ -80,10 +94,21 @@ export function TransactionExplorer({ userId }: { userId: string }) {
     });
   }, [transactions, signFilter, categoryFilter, merchantSearch]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const sorted = useMemo(() => {
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sort.col === "date") cmp = a.date.localeCompare(b.date);
+      else if (sort.col === "amount") cmp = a.amount - b.amount;
+      else if (sort.col === "merchant")
+        cmp = (a.merchant_name ?? a.description).localeCompare(b.merchant_name ?? b.description);
+      return sort.dir === "asc" ? cmp : -cmp;
+    });
+  }, [filtered, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const paginated = useMemo(
-    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    [filtered, page]
+    () => sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [sorted, page]
   );
 
   if (loading) {
@@ -123,8 +148,8 @@ export function TransactionExplorer({ userId }: { userId: string }) {
     { label: "Debit", value: "debit" },
   ];
 
-  const showStart = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const showEnd = Math.min(page * PAGE_SIZE, filtered.length);
+  const showStart = sorted.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const showEnd = Math.min(page * PAGE_SIZE, sorted.length);
 
   return (
     <div>
@@ -169,10 +194,10 @@ export function TransactionExplorer({ userId }: { userId: string }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-gray-400 uppercase tracking-widest border-b border-gray-700">
-              <th className="text-left px-4 py-3 font-medium">Date</th>
+              <th onClick={() => toggleSort("date")} className="text-left px-4 py-3 font-medium cursor-pointer select-none hover:text-gray-200">Date{sortIndicator("date")}</th>
               <th className="text-left px-4 py-3 font-medium">Description</th>
-              <th className="text-left px-4 py-3 font-medium">Merchant</th>
-              <th className="text-right px-4 py-3 font-medium">Amount</th>
+              <th onClick={() => toggleSort("merchant")} className="text-left px-4 py-3 font-medium cursor-pointer select-none hover:text-gray-200">Merchant{sortIndicator("merchant")}</th>
+              <th onClick={() => toggleSort("amount")} className="text-right px-4 py-3 font-medium cursor-pointer select-none hover:text-gray-200">Amount{sortIndicator("amount")}</th>
               <th className="text-center px-4 py-3 font-medium">Type</th>
               <th className="text-left px-4 py-3 font-medium">Category</th>
             </tr>
@@ -220,7 +245,7 @@ export function TransactionExplorer({ userId }: { userId: string }) {
 
         <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-400 border-t border-gray-700">
           <span>
-            Showing {showStart}–{showEnd} of {filtered.length} transactions
+            Showing {showStart}–{showEnd} of {sorted.length} transactions
           </span>
           <div className="flex gap-2">
             <button
