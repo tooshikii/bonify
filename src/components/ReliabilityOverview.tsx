@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { fetchReliability } from "@/lib/api";
 import type { ScoreBand } from "@/schemas/reliability";
 import { ReliabilityOverviewError } from "@/components/ReliabilityOverviewError";
+import { deriveWindowStart, formatWindowDate } from "@/lib/date";
 
 function ReliabilityOverviewSkeleton() {
   return (
@@ -31,16 +32,6 @@ const bandStyles: Record<ScoreBand, string> = {
   HIGH: "bg-green-950 text-green-400 border border-green-800",
 };
 
-function formatWindowDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-}
-
-function deriveWindowStart(fromStr: string): string {
-  const date = new Date(fromStr);
-  date.setMonth(date.getMonth() - 6);
-  return date.toISOString().split("T")[0];
-}
 
 async function ReliabilityOverviewInner({ userId, from }: { userId: string; from: string }) {
   let data;

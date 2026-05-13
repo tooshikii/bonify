@@ -1,6 +1,8 @@
 import Link from "next/link";
 import ReliabilityOverview from "@/components/ReliabilityOverview";
 import ScoreBreakdown from "@/components/ScoreBreakdown";
+import CashflowSection from "@/components/CashflowSection";
+import ScoreExplanationSection from "@/components/ScoreExplanationSection";
 
 export default async function UserDashboard({
   params,
@@ -26,16 +28,8 @@ export default async function UserDashboard({
 
       <ReliabilityOverview userId={id} from={from} />
       <ScoreBreakdown userId={id} from={from} />
-      <StubSection label="D — Cashflow Timeline" />
-      <StubSection label="E — Score Explanation" />
-    </div>
-  );
-}
-
-function StubSection({ label }: { label: string }) {
-  return (
-    <div className="bg-gray-800 border border-gray-700 border-dashed rounded-xl p-8 flex items-center justify-center">
-      <span className="text-gray-500 text-sm">{label}</span>
+      <CashflowSection userId={id} from={from} />
+      <ScoreExplanationSection userId={id} from={from} />
     </div>
   );
 }
