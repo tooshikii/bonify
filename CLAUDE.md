@@ -8,8 +8,7 @@
 | Package manager | pnpm |
 | Styling | Tailwind CSS |
 | Charts | Recharts |
-| Server state | TanStack Query |
-| Client state | Zustand |
+| State + fetching | Zustand (stores own fetch logic, loading, error) |
 | Validation | Zod (schemas in `src/schemas/`) |
 
 ## Routes
@@ -38,9 +37,9 @@ BASE_URL=https://wydokyegph.execute-api.eu-central-1.amazonaws.com
 
 ## Data Strategy
 
-- **Reliability**: TanStack Query, cached per `userId+from`
-- **Scoring window transactions**: fetch ALL upfront (no pagination params), store in Zustand — used for cashflow derivation
-- **Transaction explorer**: offset pagination (`page` + `limit=50`), TanStack Query
+- **Reliability**: Zustand `useReliabilityStore` — `fetch(userId, from)` sets loading/error/data
+- **Scoring window transactions**: Zustand `useTransactionStore` — fetch all upfront, derive cashflow in-store
+- **Transaction explorer**: Zustand `useTransactionStore` — paginated fetch, page state in URL searchParams
 - **SSE**: native `EventSource`, implement last
 
 ## Schemas
@@ -66,19 +65,40 @@ essential_consistency_pts   = metrics.essential_payments_consistency × 25
 resilience_pts              = reliability_index − above three
 ```
 
-## Implementation Priority
+## Implementation Chunks
 
-1. Scaffold (Next.js, Tailwind, TanStack Query, Zustand, Zod)
-2. Schemas (`src/schemas/`)
-3. API client (`src/lib/api.ts`)
-4. **A** — Reliability Overview (`/users/[id]`)
-5. **B** — Score Breakdown chart
-6. **D** — Cashflow Timeline (derived from scoring window transactions)
-7. **E** — Score Explanation Panel
-8. **C** — Transaction Explorer (`/users/[id]/transactions`)
-9. **H** — Streaming (SSE, if time permits)
+Work through these in order. Review with user at end of each chunk before proceeding.
 
-Section **F** (loading / empty / error states) is implemented inline at each step.
+### Chunk 1 — Foundation ✅
+- Scaffold, deps, env, schemas, `lib/api.ts`, Zustand stores, `providers.tsx`
+
+### Chunk 2 — Home page + routing shell
+- `/` user picker page
+- Shared `PageShell` layout component
+- `/users/[id]/layout.tsx` header
+
+### Chunk 3 — Section A: Reliability Overview
+- Score card, band, scoring window, key metrics
+- Loading + error states inline
+
+### Chunk 4 — Section B: Score Breakdown
+- `ScoreBreakdownChart` — 4 signals as horizontal bar chart
+- Client-side point computation via `lib/score.ts`
+
+### Chunk 5 — Section D + E: Cashflow & Explanation
+- `CashflowChart` — monthly area chart derived from scoring window txs
+- `ScoreExplanation` — drivers split into positive / risk / neutral
+
+### Chunk 6 — Section C: Transaction Explorer
+- `/users/[id]/transactions` page
+- Paginated fetch via Zustand, page in URL `searchParams`
+- Filter: category, sign (credit/debit), merchant search
+
+### Chunk 7 — Section H: SSE Streaming *(if time permits)*
+- `useTransactionStream` hook wrapping `EventSource`
+- Calls `useTransactionStore.applyEvent` on each message
+
+Section **F** (loading / empty / error states) is implemented inline at each chunk.
 
 ## Key Decisions
 
