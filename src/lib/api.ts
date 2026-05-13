@@ -14,11 +14,29 @@ async function get<T>(path: string): Promise<T> {
   return res.json();
 }
 
+/**
+ * Fetches the reliability score for a user.
+ *
+ * The scoring window is 6 calendar months back from `from`.
+ * Example: from=2026-05-13 → window covers 2025-11-13 to 2026-05-13.
+ *
+ * @param from - End date of the scoring window (YYYY-MM-DD).
+ */
 export async function fetchReliability(userId: string, from: string): Promise<Reliability> {
   const raw = await get(`/api/users/${userId}/reliability?from=${from}`);
   return ReliabilitySchema.parse(raw);
 }
 
+/**
+ * Fetches one page of transactions for a user (offset pagination).
+ *
+ * Transactions are returned in arbitrary order — sort client-side.
+ * Max `limit` is 500. Default is 50.
+ *
+ * @param from - Start date inclusive (YYYY-MM-DD).
+ * @param to   - End date inclusive (YYYY-MM-DD).
+ * @param page - 1-indexed page number.
+ */
 export async function fetchTransactionsPaginated(
   userId: string,
   from: string,
@@ -32,6 +50,15 @@ export async function fetchTransactionsPaginated(
   return OffsetPaginatedResponseSchema.parse(raw);
 }
 
+/**
+ * Fetches ALL transactions for a date range in a single request (no pagination params).
+ *
+ * Use only for bounded windows (e.g. the 6-month scoring window).
+ * Large date ranges can return 10 000+ records.
+ *
+ * @param from - Start date inclusive (YYYY-MM-DD).
+ * @param to   - End date inclusive (YYYY-MM-DD).
+ */
 export async function fetchAllTransactions(
   userId: string,
   from: string,
