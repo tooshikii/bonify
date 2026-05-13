@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { TransactionExplorer } from "@/components/TransactionExplorer";
 
-export default async function TransactionExplorer({
+export default async function TransactionsPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -19,15 +20,7 @@ export default async function TransactionExplorer({
         </Link>
       </div>
 
-      <StubSection label="C — Transaction Explorer (filters, search, pagination)" />
-    </div>
-  );
-}
-
-function StubSection({ label }: { label: string }) {
-  return (
-    <div className="bg-gray-800 border border-gray-700 border-dashed rounded-xl p-8 flex items-center justify-center">
-      <span className="text-gray-500 text-sm">{label}</span>
+      <TransactionExplorer userId={id} />
     </div>
   );
 }
