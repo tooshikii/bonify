@@ -3,6 +3,7 @@ import ReliabilityOverview from "@/components/ReliabilityOverview";
 import ScoreBreakdown from "@/components/ScoreBreakdown";
 import CashflowSection from "@/components/CashflowSection";
 import ScoreExplanationSection from "@/components/ScoreExplanationSection";
+import { deriveWindowStart } from "@/lib/date";
 
 export default async function UserDashboard({
   params,
@@ -19,7 +20,7 @@ export default async function UserDashboard({
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Score Dashboard</h1>
         <Link
-          href={`/users/${id}/transactions`}
+          href={`/users/${id}/transactions?from=${deriveWindowStart(from)}&to=${from}`}
           className="text-sm text-indigo-400 hover:text-indigo-300 transition-colors"
         >
           Transaction Explorer →

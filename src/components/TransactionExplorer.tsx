@@ -6,8 +6,6 @@ import { fetchAllTransactions } from "@/lib/api";
 import type { Transaction } from "@/schemas/transaction";
 
 const PAGE_SIZE = 50;
-const FROM = "2025-09-01";
-const TODAY = new Date().toISOString().split("T")[0];
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr + "T00:00:00");
@@ -22,7 +20,7 @@ function formatAmount(amount: number): string {
   });
 }
 
-export function TransactionExplorer({ userId }: { userId: string }) {
+export function TransactionExplorer({ userId, from, to }: { userId: string; from: string; to: string }) {
   const router = useRouter();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -41,7 +39,7 @@ export function TransactionExplorer({ userId }: { userId: string }) {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetchAllTransactions(userId, FROM, TODAY)
+    fetchAllTransactions(userId, from, to)
       .then((txs) => {
         if (!cancelled) {
           setTransactions(txs);
@@ -55,7 +53,7 @@ export function TransactionExplorer({ userId }: { userId: string }) {
         }
       });
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, from, to]);
 
   useEffect(() => {
     setPage(1);
