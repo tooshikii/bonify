@@ -21,6 +21,7 @@ async function UserList() {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 w-full max-w-xl">
       {users.map((id) => (
+        // @TODO : pass down default date query params to the user page
         <Link
           key={id}
           href={`/users/${id}`}

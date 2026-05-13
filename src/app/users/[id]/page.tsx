@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ReliabilityOverview from "@/components/ReliabilityOverview";
+import ScoreBreakdown from "@/components/ScoreBreakdown";
 
 export default async function UserDashboard({
   params,
@@ -24,7 +25,7 @@ export default async function UserDashboard({
       </div>
 
       <ReliabilityOverview userId={id} from={from} />
-      <StubSection label="B — Score Breakdown" />
+      <ScoreBreakdown userId={id} from={from} />
       <StubSection label="D — Cashflow Timeline" />
       <StubSection label="E — Score Explanation" />
     </div>
