@@ -8,7 +8,7 @@
 | Package manager | pnpm |
 | Styling | Tailwind CSS |
 | Charts | Recharts |
-| State + fetching | Server components + Suspense for static data; Zustand TBD for transaction explorer |
+| State + fetching | Server components + Suspense; client `useState` for transaction explorer |
 | Validation | Zod (schemas in `src/schemas/`) |
 
 ## Routes
